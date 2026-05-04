@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    body{
+        font-family: Arial, sans-serif;
+        background: #f4f4f4;
+        display: flex;
+        justify-content: center;   
+        align-items: flex-start;       
+        height: 100vh;             
+        margin: 0;
+    }
+    .container{
+        width: 500px;
+        height: 500px;
+        text-align: center;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 40px;
+    }
+    .input-section {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    input {
+        padding: 10px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    button {
+        padding: 6px 12px;   
+        cursor: pointer;
+        width: fit-content; 
+        align-self: center; 
+    }
+    li {
+        list-style: none;
+        background: white;
+        margin: 10px 0;
+        padding: 10px;
+        display: flex;
+        justify-content: space-between;
+    }
+
+</style>
+<body>
+    <div class="container">
+    <h1>Todo App</h1>
+    <div class="input-section">
+    <input type="text" id="input-field" placeholder="enter your todos"/>
+    <button id="addbtn">Add</button>
+    </div>
+    <ul id="list"></ul>
+    </div>
+</body>
+
+<script>
+const input = document.getElementById("input-field");
+const addBtn = document.getElementById("addbtn");
+const list = document.getElementById("list");
+
+
+const addTask = () => {
+    const text = input.value.trim();
+    if(text === "") return;
+    renderTask(text)
+    saveTasks();
+    input.value="";
+}
+addBtn.addEventListener("click", addTask)
+
+
+const handleEdit = (span) => {
+    const newText = prompt("edit your task:", span.textContent)
+    if(newText && newText.trim() !== ""){
+        span.textContent = newText.trim();
+        saveTasks();
+    }
+}
+
+const handleDelete = (li) => {
+    li.remove();
+    saveTasks();
+}
+
+const renderTask = (text) => {
+    const li = document.createElement("li")
+
+    const span = document.createElement("span")
+    span.textContent = text;
+
+    const editBtn = document.createElement("button")
+    editBtn.textContent = "Edit";
+
+    const deleteBtn = document.createElement("button")
+    deleteBtn.textContent = "Delete"
+
+    editBtn.addEventListener("click", () => handleEdit(span))
+    deleteBtn.addEventListener("click", () => handleDelete(li))
+    
+    li.append(span, editBtn, deleteBtn)
+    list.appendChild(li);
+}
+
+const saveTasks = () => {
+    let tasks=[];
+    document.querySelectorAll("#list li span").forEach(span => {
+        tasks.push(span.textContent)
+    });
+    localStorage.setItem("todos", JSON.stringify(tasks));
+}
+
+const loadTasks = () => {
+    const tasks = JSON.parse(localStorage.getItem("todos")) || [];
+
+    tasks.forEach(task => renderTask(task));
+}
+loadTasks();
+</script>
+</html>
